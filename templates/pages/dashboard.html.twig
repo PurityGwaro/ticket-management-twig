@@ -1,0 +1,113 @@
+{% extends "layout/base.html.twig" %}
+
+{% block title %}Dashboard - Tickify{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-gray-50 flex flex-col">
+    {% include 'layout/header.html.twig' %}
+    
+    <section class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 md:px-8 lg:px-12 py-6 sm:py-8 md:py-12 flex flex-col gap-10 sm:gap-12 md:gap-16 lg:gap-20 flex-1">
+        <div>
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-2">Dashboard</h1>
+            <p class="text-gray-600 text-sm sm:text-base md:text-lg">
+                Welcome back, <span class="font-semibold" id="user-name"></span>! Here's an overview of your tickets.
+            </p>
+        </div>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-white flex flex-col items-center justify-start gap-2 border rounded-xl p-6 border-gray-200 shadow-md hover:shadow-lg transition-shadow">
+                <h1 class="text-lg font-semibold text-gray-700">Total Tickets</h1>
+                <p class="text-4xl font-bold text-blue-600" id="total-tickets">0</p>
+                <p class="text-sm text-gray-500 text-center">All tickets in system</p>
+            </div>
+
+            <div class="bg-white flex flex-col items-center justify-start gap-2 border rounded-xl p-6 border-gray-200 shadow-md hover:shadow-lg transition-shadow">
+                <h1 class="text-lg font-semibold text-gray-700">Open</h1>
+                <p class="text-4xl font-bold text-blue-600" id="open-tickets">0</p>
+                <p class="text-sm text-gray-500 text-center">Awaiting action</p>
+            </div>
+
+            <div class="bg-white flex flex-col items-center justify-start gap-2 border rounded-xl p-6 border-gray-200 shadow-md hover:shadow-lg transition-shadow">
+                <h1 class="text-lg font-semibold text-gray-700">In Progress</h1>
+                <p class="text-4xl font-bold text-blue-600" id="inprogress-tickets">0</p>
+                <p class="text-sm text-gray-500 text-center">Currently being worked on</p>
+            </div>
+
+            <div class="bg-white flex flex-col items-center justify-start gap-2 border rounded-xl p-6 border-gray-200 shadow-md hover:shadow-lg transition-shadow">
+                <h1 class="text-lg font-semibold text-gray-700">Closed</h1>
+                <p class="text-4xl font-bold text-blue-600" id="closed-tickets">0</p>
+                <p class="text-sm text-gray-500 text-center">Completed tickets</p>
+            </div>
+        </section>
+
+        <section class="flex flex-col gap-4 sm:gap-6">
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2 sm:mb-4 md:mb-6">Quick Actions</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <a
+                    href="/tickets"
+                    class="group bg-white p-8 rounded-xl shadow-md border border-gray-200 hover:shadow-xl hover:border-blue-300 transition-all duration-300"
+                >
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition">
+                                View All Tickets
+                            </h3>
+                            <p class="text-gray-600">
+                                Browse and manage all your tickets in one place
+                            </p>
+                        </div>
+                        <svg class="w-8 h-8 text-blue-600 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </div>
+                </a>
+
+                <a
+                    href="/tickets/new"
+                    class="group bg-white p-8 rounded-xl shadow-md border border-gray-200 hover:shadow-xl hover:border-blue-300 transition-all duration-300"
+                >
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition">
+                                Create New Ticket
+                            </h3>
+                            <p class="text-gray-600">
+                                Submit a new ticket to track your task
+                            </p>
+                        </div>
+                        <svg class="w-8 h-8 text-blue-600 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </section>
+    
+    {% include 'layout/footer.html.twig' %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    if (!isAuthenticated()) {
+        window.location.href = '/auth';
+    }
+
+    const currentUser = getCurrentUser();
+    if (currentUser) {
+        document.getElementById('user-name').textContent = currentUser.name;
+        document.getElementById('user-email').textContent = currentUser.email;
+
+        const userTickets = getTickets(currentUser);
+        const openTickets = getAllTicketsByStatus('open', currentUser.id);
+        const inProgressTickets = getAllTicketsByStatus('in_progress', currentUser.id);
+        const closedTickets = getAllTicketsByStatus('closed', currentUser.id);
+
+        document.getElementById('total-tickets').textContent = userTickets.length;
+        document.getElementById('open-tickets').textContent = openTickets.length;
+        document.getElementById('inprogress-tickets').textContent = inProgressTickets.length;
+        document.getElementById('closed-tickets').textContent = closedTickets.length;
+    }
+</script>
+{% endblock %}
